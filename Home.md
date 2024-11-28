@@ -26,7 +26,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 ***
 
-When we enter the callback, we will check to be sure which UART cause the interrupt. Then based on the Size value, we will calculate how many bytes are in the buffer that have not been read yet. We use **UART_DMA_GetSize** to get the **size**. We start to copy the DMA data to a large circular buffer which will be processed later in polling routine. 
+When we enter the callback, we will check to be sure which UART cause the interrupt. Then based on the Size value, we will calculate how many bytes are in the buffer that have not been copied yet. We use **UART_DMA_GetSize** to get the **size**. We start to copy the DMA data to a large circular buffer which will be processed later in polling routine. 
+* The objective is to copy 8 bytes from the buffer while the other 8 bytes are saved to the other half of the buffer by the DMA. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but in a polling routine.
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
@@ -46,3 +47,6 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 	}
 }
 ```
+### Circular Buffer
+
+### Queue Buffer
