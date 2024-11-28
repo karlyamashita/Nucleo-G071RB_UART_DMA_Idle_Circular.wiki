@@ -70,7 +70,7 @@ uint32_t UART_DMA_GetSize(UART_DMA_QueueStruct *msg, uint32_t Size)
 }
 ```
 We start to copy the DMA data to a large circular buffer which will be processed later in polling routine. 
-* The objective is to copy 8 bytes from the buffer while the other 8 bytes (if more data bytes are being received) are saved to the **other half** of the buffer by the DMA. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but instead, process in a polling routine.
+* The objective is to copy 8 bytes from the buffer while the other 8 bytes (if more data bytes are being received) are saved to the **other half** of the buffer by the DMA. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but instead, process in a polling routine. This will avoid blocking other interrupts from firing.
 ```
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
