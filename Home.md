@@ -48,5 +48,79 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 ### Circular Buffer
+In a polling routine, we will parse the Circular buffer by copying each new byte into a queue buffer. When we get a Line Feed (LF or '\n' character) we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the queue pointer.
+```
+void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
+{
+	while(msg->rx.circularPtr.cnt_Handle)
+	{
+		msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] = msg->rx.circularBuffer[msg->rx.circularPtr.index_OUT];
+		RingBuff_Ptr_Output(&msg->rx.circularPtr, UART_DMA_DATA_SIZE);
+		if(msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] == '\n') // Line Feed
+		{
+			msg->rx.queueBytePtr += 1;
+			msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] = '\0'; // add null
+			msg->rx.queue[msg->rx.ptr.index_IN].size = msg->rx.queueBytePtr;
+			msg->rx.queueBytePtr = 0; // reset
+			RingBuff_Ptr_Input(&msg->rx.ptr, msg->rx.queueSize); // increment queue
+		}
+		else msg->rx.queueBytePtr++;
+	}
+}
+```
 
 ### Queue Buffer
+We check to see if the queue has a new message to be parsed.
+```
+void UART_Parse(UART_DMA_QueueStruct *msg)
+{
+	int status = 0;
+	char *ptr;
+	char retStr[128] = "OK";
+	char msg_copy[128] = {0};
+
+	if(UART_DMA_MsgRdy(msg))
+	{
+		Nop();
+
+		memcpy(&msg_copy, msg->rx.msgToParse->data, strlen((char*)msg->rx.msgToParse->data) - 2); // remove CR/LF
+
+		ptr = (char*)msg->rx.msgToParse->data;
+
+		// remove spaces and lower case
+		RemoveSpaces(ptr);
+		ToLower(ptr);
+
+		if(strncmp((char*)ptr, "set", strlen("set")) == 0)
+		{
+			ptr += strlen("set");
+			status = ParseSet(ptr);
+		}
+		else if(strncmp((char*)ptr, "get", strlen("get")) == 0)
+		{
+			ptr += strlen("get");
+			status = ParseGet(ptr, retStr);
+		}
+		else
+		{
+			status = COMMAND_UNKNOWN;
+		}
+
+		// check return status
+		if(status == NO_ACK)
+		{
+			return;
+		}
+		else if(status != 0) // other return status other than NO_ACK or NO_ERROR
+		{
+			PrintError(msg, msg_copy, status);
+		}
+		else // NO_ERROR
+		{
+			PrintReply(msg, msg_copy, retStr);
+		}
+
+		memset(&msg->rx.msgToParse->data, 0, UART_DMA_DATA_SIZE); // clear current buffer index
+	}
+}
+```
