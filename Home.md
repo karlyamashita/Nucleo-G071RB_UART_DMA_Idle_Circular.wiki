@@ -12,6 +12,6 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 }
 ```
-1. **HT** or half transfer which is half of the buffer size. HAL will pass the value of 4 to to **Size** variable. Technically **Size** is a pointer to the buffer.
+1. **HT** or half transfer which is half of the buffer size. HAL will pass the value of 4 to to **Size** variable. Technically **Size** is a pointer to the buffer. It is not zero base so starts at 1.
 2. **TC** or transfer complete which is the last byte in the buffer. HAL will pass the value of 8 to to **Size** variable.
 3. **IDLE** which indicates that there is data in the buffer but **Size** will be less than half the size of the DMA buffer. In this case it could be a value of 1-3 or 5-7. 
