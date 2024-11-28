@@ -8,6 +8,15 @@ This project demonstrates how to enable UART for DMA in circular mode with idle 
 
 ![DMA_Buffer](https://github.com/user-attachments/assets/dfcf4940-dafb-41fa-b84c-fbb3ee43d4da)
 
+### Software
+STM32CubeIDE
+### Hardware
+NUCLEO-G071RB
+### Setting up UART and DMA
+... in progress
+
+***
+
 ### DMA buffer
 When we enable the DMA to start receiving data, we pass the address of the data buffer to store the data bytes to as well as the data buffer size. For demonstration purpose, we create a data buffer with the size of **16**.
 ```
