@@ -15,6 +15,7 @@ NUCLEO-G071RB
 ### Setting up UART and DMA
 Be sure to enable DMA in **Circular** mode and data width as **byte** for Rx
 ![uart_DMA_Circular](https://github.com/user-attachments/assets/305c4fcf-2031-4497-9c26-7ba09d3263f9)
+
 Tx is **Normal** mode with data width as **byte**
 ![uart_DMA_TX](https://github.com/user-attachments/assets/c03aa271-ccd7-4902-a06d-c5ec5a8de5e1)
 ... in progress
