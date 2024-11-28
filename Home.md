@@ -149,6 +149,53 @@ void UART_Parse(UART_DMA_QueueStruct *msg)
 		memset(&msg->rx.msgToParse->data, 0, UART_DMA_DATA_SIZE); // clear current buffer index
 	}
 }
+
+/*
+ * Description: Parse Get commands
+ */
+int ParseGet(char *msg, char *retStr)
+{
+	int status = NO_ERROR;
+
+	if(strncmp(msg, "fwversion", strlen("fwversion"))== 0)
+	{
+		sprintf(retStr, "%s", version);
+	}
+	else
+	{
+		status = COMMAND_UNKNOWN;
+	}
+
+	return status;
+}
+
+/*
+ * Description: Parse Set commands
+ */
+int ParseSet(char *msg)
+{
+	int status = NO_ERROR;
+
+	if(strncmp(msg, "ledtoggle:", strlen("ledtoggle:")) == 0)
+	{
+		msg += strlen("ledtoggle:");
+		if(atoi(msg))
+		{
+			TimerCallbackTimerStart(&timerCallback, GPIO_LED_Green_Toggle, 500, TIMER_REPEAT);
+		}
+		else
+		{
+			TimerCallbackDisable(&timerCallback, GPIO_LED_Green_Toggle);
+		}
+	}
+	else
+	{
+		status = COMMAND_UNKNOWN;
+	}
+
+	return status;
+}
+
 ```
 ### Conclusion 
 Parsing messages is beyond the objective of this project so we'll leave it at that.
