@@ -18,7 +18,9 @@ Be sure to enable DMA in **Circular** mode and data width as **byte** for Rx
 
 Tx is **Normal** mode with data width as **byte**
 ![uart_DMA_TX](https://github.com/user-attachments/assets/c03aa271-ccd7-4902-a06d-c5ec5a8de5e1)
-... in progress
+
+Don't forget to enable NVIC
+![uart_nvic](https://github.com/user-attachments/assets/f1a53353-8d9f-4aff-bd9f-e184bbb59415)
 
 ***
 
