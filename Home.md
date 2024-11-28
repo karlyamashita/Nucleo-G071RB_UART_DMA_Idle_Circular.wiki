@@ -70,7 +70,7 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 ```
 
 ### Queue Buffer
-We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we first make a copy of the message. We can do a string compare to strings that we are looking for and act upon those messages/commands. Parsing messages is beyond the objective of this project so we'll leave it at that.
+We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we first make a copy of the message. We can do a string compare to strings that we are looking for and act upon those messages/commands. Because we have a copy of the message, we can return the message plus any arguments. That way the user will know what the arguments mean. 
 
 ```
 void UART_Parse(UART_DMA_QueueStruct *msg)
@@ -125,3 +125,5 @@ void UART_Parse(UART_DMA_QueueStruct *msg)
 	}
 }
 ```
+### Conclusion 
+Parsing messages is beyond the objective of this project so we'll leave it at that.
