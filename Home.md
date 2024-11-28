@@ -95,8 +95,7 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 ```
 
 ### Queue Buffer
-We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we first make a copy of the message. We can do a string compare to strings that we are looking for and act upon those messages/commands. Because we have a copy of the message, we can return the message plus any arguments. That way the user will know what the arguments mean. 
-
+We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we can do a string compare and act upon the message.
 ```
 void UART_Parse(UART_DMA_QueueStruct *msg)
 {
@@ -148,52 +147,6 @@ void UART_Parse(UART_DMA_QueueStruct *msg)
 
 		memset(&msg->rx.msgToParse->data, 0, UART_DMA_DATA_SIZE); // clear current buffer index
 	}
-}
-
-/*
- * Description: Parse Get commands
- */
-int ParseGet(char *msg, char *retStr)
-{
-	int status = NO_ERROR;
-
-	if(strncmp(msg, "fwversion", strlen("fwversion"))== 0)
-	{
-		sprintf(retStr, "%s", version);
-	}
-	else
-	{
-		status = COMMAND_UNKNOWN;
-	}
-
-	return status;
-}
-
-/*
- * Description: Parse Set commands
- */
-int ParseSet(char *msg)
-{
-	int status = NO_ERROR;
-
-	if(strncmp(msg, "ledtoggle:", strlen("ledtoggle:")) == 0)
-	{
-		msg += strlen("ledtoggle:");
-		if(atoi(msg))
-		{
-			TimerCallbackTimerStart(&timerCallback, GPIO_LED_Green_Toggle, 500, TIMER_REPEAT);
-		}
-		else
-		{
-			TimerCallbackDisable(&timerCallback, GPIO_LED_Green_Toggle);
-		}
-	}
-	else
-	{
-		status = COMMAND_UNKNOWN;
-	}
-
-	return status;
 }
 
 ```
