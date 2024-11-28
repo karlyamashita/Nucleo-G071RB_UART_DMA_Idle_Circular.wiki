@@ -48,7 +48,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 ### Circular Buffer
-In a polling routine, we will parse the Circular buffer by copying each new byte into a queue buffer. When we get a Line Feed (LF or '\n' character) we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the queue pointer.
+In a polling routine, we will parse the Circular buffer by copying each new byte into a **queue** buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
 ```
 void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 {
@@ -70,7 +70,7 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 ```
 
 ### Queue Buffer
-We check to see if the queue has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we first make a copy of the message. We can do a string compare to strings that we are looking for and act upon those messages/commands. Parsing messages is beyond the objective of this project so we'll leave it at that.
+We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we first make a copy of the message. We can do a string compare to strings that we are looking for and act upon those messages/commands. Parsing messages is beyond the objective of this project so we'll leave it at that.
 
 ```
 void UART_Parse(UART_DMA_QueueStruct *msg)
