@@ -56,7 +56,7 @@ uint32_t UART_DMA_GetSize(UART_DMA_QueueStruct *msg, uint32_t Size)
 	uint32_t size = 0;
 	uint32_t ptr = Size; // rename Size to ptr so it's easier to understand this code
 
-	if(Size < msg->rx.dma_ptrLast)
+	if(ptr < msg->rx.dma_ptrLast)
 	{
 		size = (DMA_BUFFER_SIZE - msg->rx.dma_ptrLast) + ptr;
 	}
