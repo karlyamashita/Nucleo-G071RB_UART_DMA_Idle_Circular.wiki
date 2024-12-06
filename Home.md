@@ -8,7 +8,7 @@ This project demonstrates how to enable UART for DMA in circular mode with idle 
 
 ![DMA_Buffer](https://github.com/user-attachments/assets/dfcf4940-dafb-41fa-b84c-fbb3ee43d4da)
 
-Is having a circular buffer necessary? No it's not. But think of the alternative of having a stack of papers of different subjects all piled together. Instead, wouldn't it be nice to have the papers with different subjects filed separately from each other? By using a queue, we're just taking the bunch of UART messages and sorting them into their own queue.
+Is having a circular buffer necessary? No it's not. But think of the alternative of having a stack of papers of different subjects all piled together. Instead, wouldn't it be nice to have the papers with different subjects filed separately from each other? By using a queue, we're just taking the bunch of UART messages and sorting them into their own queue for easier proccessing.
 
 ### Software
 STM32CubeIDE
