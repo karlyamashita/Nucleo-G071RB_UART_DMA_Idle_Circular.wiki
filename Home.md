@@ -12,7 +12,7 @@ Is having a circular buffer necessary? No it's not. You could just parse the cir
 But think of the alternative of having a stack of papers, of different subjects, all piled together. Instead, wouldn't it be nice to have the papers with different subjects filed separately from each other? By using a queue, we're just taking the bunch of UART messages in the circular buffer and sorting them into their own queue for easier processing.
 
 ### Software
-STM32CubeIDE
+[STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html)
 ### Hardware
 NUCLEO-G071RB
 ### Setting up UART and DMA
