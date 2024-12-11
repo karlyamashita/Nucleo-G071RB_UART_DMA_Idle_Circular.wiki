@@ -37,7 +37,7 @@ HAL_UARTEx_ReceiveToIdle_DMA(&huart2, dma_data, DMA_BUFFER_SIZE);
 ```
 As the UART starts receiving data, the DMA will read the data bytes and start placing the bytes into a buffer in a circular sequence and may cause an interrupt. 
 <br><br> There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
-```
+```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
 
@@ -53,7 +53,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 When we enter the callback, we will check to be sure which UART cause the interrupt. Based on the **Size** value, we will calculate how many bytes are in the buffer that have not been copied yet. 
 
 We use **UART_DMA_GetSize** to get the **size**. 
-```
+```c
 uint32_t UART_DMA_GetSize(UART_DMA_QueueStruct *msg, uint32_t Size)
 {
 	uint32_t size = 0;
@@ -75,7 +75,7 @@ uint32_t UART_DMA_GetSize(UART_DMA_QueueStruct *msg, uint32_t Size)
 ```
 We start to copy the DMA data to a large circular buffer which will be processed later in polling routine. 
 * The objective is to copy 8 bytes from the DMA buffer while the other 8 bytes (if more data bytes are being received) are saved to the **other half** of the buffer by the DMA. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but instead, process in a polling routine. This will avoid blocking other interrupts from firing.
-```
+```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
 	int i = 0;
@@ -96,7 +96,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 ```
 ### Circular Buffer
 In a polling routine, we will parse the Circular buffer by copying each new byte into a **queue** buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
-```
+```c
 void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 {
 	while(msg->rx.circularPtr.cnt_Handle)
@@ -118,7 +118,7 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 
 ### Queue Buffer
 We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we can do a string compare and act upon the message.
-```
+```c
 void UART_Parse(UART_DMA_QueueStruct *msg)
 {
 	int status = 0;
