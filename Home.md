@@ -16,6 +16,7 @@ But think of the alternative of having a stack of papers, of different subjects,
 ### Hardware
 NUCLEO-G071RB
 ### Setting up UART and DMA
+We'll be using the VCP of the built in ST-Link. We'll use the default UART2 port in Asynchronous mode.
 Be sure to enable DMA in **Circular** mode and data width as **byte** for Rx
 
 ![uart_DMA_Circular](https://github.com/user-attachments/assets/305c4fcf-2031-4497-9c26-7ba09d3263f9)
