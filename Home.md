@@ -2,9 +2,9 @@ Welcome to the Nucleo-G071RB_UARTDMA_Idle_Circular wiki!
 
 # Objective
 This project demonstrates how to enable UART for DMA in circular mode with idle detection.
-* The DMA peripheral will copy all the UART data to the DMA buffer.
-* The Circular buffer is a **larger** buffer which can hold multiple messages copied from the DMA buffer.
-* The Queue Buffer is messages extracted from the Circular buffer. Each complete message will be placed in it's own queue.
+* The DMA peripheral will copy all the UART data to the `DMA Buffer`.
+* The `Circular Buffer` is a **larger** buffer which can hold multiple messages copied from the `DMA Buffer`.
+* The `Queue Buffer` is messages extracted from the `Circular Buffer`. Each complete message will be placed in it's own queue.
 
 ![DMA_Buffer](https://github.com/user-attachments/assets/dfcf4940-dafb-41fa-b84c-fbb3ee43d4da)
 
@@ -38,7 +38,7 @@ uint8_t dma_data[DMA_BUFFER_SIZE] = {0};
 
 HAL_UARTEx_ReceiveToIdle_DMA(&huart2, dma_data, DMA_BUFFER_SIZE);
 ```
-As the UART starts receiving data, the DMA will read the data bytes and start placing the bytes into a buffer in a circular sequence and may cause an interrupt. 
+As the UART starts receiving data, the DMA peripheral will read the data bytes and start placing the bytes into a buffer in a circular sequence and may cause an interrupt. 
 <br><br> There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
 ```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
@@ -76,8 +76,8 @@ uint32_t UART_DMA_GetSize(UART_DMA_Struct_t *msg, uint32_t Size)
 	return size;
 }
 ```
-We start to copy the DMA data to a large circular buffer which will be processed later in polling routine. 
-* The objective is to copy 8 bytes from the DMA buffer while the other 8 bytes (if more data bytes are being received) are saved to the **other half** of the buffer by the DMA. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but instead, process in a polling routine. This will avoid blocking other interrupts from firing.
+We start to copy the DMA data buffer contents to a large circular buffer which will be processed later in the polling routine. 
+* The objective is to copy 8 bytes from the DMA buffer while the other 8 bytes (if more data bytes are being received) are saved to the **other half** of the buffer by the DMA peripheral. We want to minimize the time being spent in the interrupt/callback by not processing the data in the callback, but instead, process in a polling routine. This will avoid blocking other interrupts from firing.
 ```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
@@ -98,7 +98,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 ### Circular Buffer
-In a polling routine, we will parse the Circular buffer by copying each new byte into a `msgQueue` buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
+In a polling routine, we will parse the Circular buffer by copying each new byte into a `msgQueue` buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the `rxQueuePtr` pointer.
 ```c
 void UART_DMA_ParseCircularBuffer(UART_DMA_Struct_t *msg)
 {
