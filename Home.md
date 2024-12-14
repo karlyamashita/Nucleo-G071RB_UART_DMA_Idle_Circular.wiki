@@ -46,16 +46,16 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 }
 ```
-1. **HT** or half transfer which is half of the buffer size. HAL will pass the value of 8 to the **Size** variable. 
-    * Technically **Size** is a pointer to the buffer. It is not zero base, so starts at 1.
-2. **TC** or transfer complete which is the last byte in the buffer. HAL will pass the value of 16 to the **Size** variable.
-3. **IDLE** which indicates that there is data in the buffer but **Size** will not be 8 or 16. In this case it could be a value of 1-7 or 9-15. 
+1. `HT` or half transfer which is half of the buffer size. HAL will pass the value of 8 to the `Size` variable. 
+    * Technically `Size` is a pointer to the buffer. It is not zero base, so starts at 1.
+2. `TC` or transfer complete which is the last byte in the buffer. HAL will pass the value of 16 to the `Size` variable.
+3. `IDLE` which indicates that there is data in the buffer but `Size` will not be 8 or 16. In this case it could be a value of 1-7 or 9-15. 
 
 ***
 
-When we enter the callback, we will check to be sure which UART cause the interrupt. Based on the **Size** value, we will calculate how many bytes are in the buffer that have not been copied yet. 
+When we enter the callback, we will check to be sure which UART cause the interrupt. Based on the `Size` value, we will calculate how many bytes are in the buffer that have not been copied yet. 
 
-We use **UART_DMA_GetSize** to get the **size**. 
+We use `UART_DMA_GetSize` function to get the `size`. 
 ```c
 uint32_t UART_DMA_GetSize(UART_DMA_Struct_t *msg, uint32_t Size)
 {
@@ -98,7 +98,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 }
 ```
 ### Circular Buffer
-In a polling routine, we will parse the Circular buffer by copying each new byte into a **queue** buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
+In a polling routine, we will parse the Circular buffer by copying each new byte into a `msgQueue` buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
 ```c
 void UART_DMA_ParseCircularBuffer(UART_DMA_Struct_t *msg)
 {
@@ -122,8 +122,8 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_Struct_t *msg)
 }
 ```
 
-### Queue Buffer
-We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we can do a string compare and act upon the message.
+### The `msgQueue` Buffer
+We check to see if the `msgQueue` has a new message to be parsed by calling `UART_DMA_MsgRdy` function. If there is a new message, we can do a string compare and act upon the message.
 ```c
 void UART_Parse(UART_DMA_Struct_t*msg)
 {
