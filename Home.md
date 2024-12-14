@@ -2,7 +2,7 @@ Welcome to the Nucleo-G071RB_UARTDMA_Idle_Circular wiki!
 
 # Objective
 This project demonstrates how to enable UART for DMA in circular mode with idle detection.
-* The DMA will copy all the UART data to the DMA buffer.
+* The DMA peripheral will copy all the UART data to the DMA buffer.
 * The Circular buffer is a larger buffer which can hold multiple messages copied from the DMA buffer.
 * The Queue Buffer is messages extracted from the Circular buffer. Each complete message will be placed in it's own queue.
 
