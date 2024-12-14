@@ -39,7 +39,7 @@ uint8_t dma_data[DMA_BUFFER_SIZE] = {0};
 
 HAL_UARTEx_ReceiveToIdle_DMA(&huart2, dma_data, DMA_BUFFER_SIZE);
 ```
-As the UART starts receiving data, the DMA peripheral will read the data bytes and start placing the bytes into a buffer in a circular sequence and may cause an interrupt. 
+As the UART starts receiving data, the DMA peripheral will read the data bytes and start placing the bytes into a buffer in a circular sequence and will cause an interrupt. 
 <br><br> There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
 ```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
