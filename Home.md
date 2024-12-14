@@ -54,7 +54,7 @@ When we enter the callback, we will check to be sure which UART cause the interr
 
 We use **UART_DMA_GetSize** to get the **size**. 
 ```c
-uint32_t UART_DMA_GetSize(UART_DMA_QueueStruct *msg, uint32_t Size)
+uint32_t UART_DMA_GetSize(UART_DMA_Struct_t *msg, uint32_t Size)
 {
 	uint32_t size = 0;
 	uint32_t ptr = Size; // rename Size to ptr so it's easier to understand this code
@@ -87,9 +87,9 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 		for(i = 0; i < size; i++)
 		{
-			uart2_msg.rx.circularBuffer[uart2_msg.rx.circularPtr.index_IN] = uart2_msg.rx.dma_data[uart2_msg.rx.dma_ptr.index_IN];
-			RingBuff_Ptr_Input(&uart2_msg.rx.circularPtr, UART_DMA_DATA_SIZE);
-			RingBuff_Ptr_Input(&uart2_msg.rx.dma_ptr, DMA_BUFFER_SIZE);
+			uart2_msg.rx.circularBuffer[uart2_msg.ringBuffer.circularPtr.index_IN] = uart2_msg.rx.dma_data[uart2_msg.ringBuffer.dmaPtr.index_IN];
+			RingBuff_Ptr_Input(&uart2_msg.ringBuffer.circularPtr, UART_DMA_CIRCULAR_SIZE);
+			RingBuff_Ptr_Input(&uart2_msg.ringBuffer.dmaPtr, DMA_BUFFER_SIZE);
 		}
 	}
 }
@@ -97,21 +97,24 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 ### Circular Buffer
 In a polling routine, we will parse the Circular buffer by copying each new byte into a **queue** buffer. When we get a Line Feed (LF or '\n' character), we add a null character at the next index and save the total number of bytes to the data structure. Then we increment the **queue** pointer.
 ```c
-void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
+void UART_DMA_ParseCircularBuffer(UART_DMA_Struct_t *msg)
 {
-	while(msg->rx.circularPtr.cnt_Handle)
+	while(msg->ringBuffer.circularPtr.cnt_Handle)
 	{
-		msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] = msg->rx.circularBuffer[msg->rx.circularPtr.index_OUT];
-		RingBuff_Ptr_Output(&msg->rx.circularPtr, UART_DMA_DATA_SIZE);
-		if(msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] == '\n') // Line Feed
+		msg->rx.msgQueue[msg->ringBuffer.rxQueuePtr.index_IN].data[msg->ringBuffer.queueBytePtr] = msg->rx.circularBuffer[msg->ringBuffer.circularPtr.index_OUT];
+		RingBuff_Ptr_Output(&msg->ringBuffer.circularPtr, UART_DMA_CIRCULAR_SIZE);
+		if(msg->rx.msgQueue[msg->ringBuffer.rxQueuePtr.index_IN].data[msg->ringBuffer.queueBytePtr] == '\n') // Line Feed
 		{
-			msg->rx.queueBytePtr += 1;
-			msg->rx.queue[msg->rx.ptr.index_IN].data[msg->rx.queueBytePtr] = '\0'; // add null
-			msg->rx.queue[msg->rx.ptr.index_IN].size = msg->rx.queueBytePtr;
-			msg->rx.queueBytePtr = 0; // reset
-			RingBuff_Ptr_Input(&msg->rx.ptr, msg->rx.queueSize); // increment queue
+			msg->ringBuffer.queueBytePtr += 1;
+			msg->rx.msgQueue[msg->ringBuffer.rxQueuePtr.index_IN].data[msg->ringBuffer.queueBytePtr] = '\0'; // add null
+			msg->rx.msgQueue[msg->ringBuffer.rxQueuePtr.index_IN].size = msg->ringBuffer.queueBytePtr;
+			msg->ringBuffer.queueBytePtr = 0; // reset
+			RingBuff_Ptr_Input(&msg->ringBuffer.rxQueuePtr, msg->rx.queueSize); // increment queue
 		}
-		else msg->rx.queueBytePtr++;
+		else
+		{
+			msg->ringBuffer.queueBytePtr++;
+		}
 	}
 }
 ```
@@ -119,7 +122,7 @@ void UART_DMA_ParseCircularBuffer(UART_DMA_QueueStruct *msg)
 ### Queue Buffer
 We check to see if the **queue** has a new message to be parsed by calling **UART_DMA_MsgRdy**. If there is a new message, we can do a string compare and act upon the message.
 ```c
-void UART_Parse(UART_DMA_QueueStruct *msg)
+void UART_Parse(UART_DMA_Struct_t*msg)
 {
 	int status = 0;
 	char *ptr;
@@ -167,7 +170,7 @@ void UART_Parse(UART_DMA_QueueStruct *msg)
 			PrintReply(msg, msg_copy, retStr);
 		}
 
-		memset(&msg->rx.msgToParse->data, 0, UART_DMA_DATA_SIZE); // clear current buffer index
+		memset(&msg->rx.msgToParse->data, 0, UART_DMA_QUEUE_DATA_SIZE); // clear current buffer index
 	}
 }
 
