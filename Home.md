@@ -56,7 +56,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 
 When we enter the callback, we will check to be sure which UART cause the interrupt. Based on the `Size` value, we will calculate how many bytes are in the buffer that have not been copied yet. 
 
-We use `UART_DMA_GetSize` function to get the `size`. 
+We use `UART_DMA_GetSize` function to get the `size`. The `size` that is returned is the amount of new data that the DMA has just received and placed in the `DMA Buffer`.
 ```c
 uint32_t UART_DMA_GetSize(UART_DMA_Struct_t *msg, uint32_t Size)
 {
