@@ -32,7 +32,7 @@ Don't forget to enable NVIC
 ***
 
 ### DMA buffer
-When we enable the DMA to start receiving data, we pass the address of the data buffer to store the data bytes to as well as the data buffer size. For demonstration purpose, we create a data buffer with the size of **16**.
+When we enable the DMA to start receiving data, we pass the address of the data buffer to store the data bytes to as well as the data buffer size. For demonstration purpose, we create a data buffer with the size of **16**. We only need to call `HAL_UARTEx_ReceiveToIdle_DMA` once when using `Circular Mode`. 
 ```
 #define DMA_BUFFER_SIZE 16
 uint8_t dma_data[DMA_BUFFER_SIZE] = {0};
@@ -178,6 +178,52 @@ void UART_Parse(UART_DMA_Struct_t*msg)
 	}
 }
 
+/*
+ * Description: Parse Get commands
+ */
+int ParseGet(char *msg, char *retStr)
+{
+	int status = NO_ERROR;
+
+	if(strncmp(msg, "fwversion", strlen("fwversion"))== 0)
+	{
+		sprintf(retStr, "%s", fwversion);
+	}
+	else
+	{
+		status = COMMAND_UNKNOWN;
+	}
+
+	return status;
+}
+
+/*
+ * Description: Parse Set commands
+ */
+int ParseSet(char *msg)
+{
+	int status = NO_ERROR;
+
+	if(strncmp(msg, "ledtoggle:", strlen("ledtoggle:")) == 0)
+	{
+		msg += strlen("ledtoggle:");
+		if(atoi(msg))
+		{
+			TimerCallbackTimerStart(&timerCallback, GPIO_LED_Green_Toggle, 500, TIMER_REPEAT);
+		}
+		else
+		{
+			TimerCallbackDisable(&timerCallback, GPIO_LED_Green_Toggle);
+		}
+	}
+	else
+	{
+		status = COMMAND_UNKNOWN;
+	}
+
+	return status;
+}
+
 ```
 ### Conclusion 
-Parsing messages is beyond the objective of this project so we'll leave it at that.
+Parsing messages is beyond the objective of this project. This was to show how to extract the strings from the larger buffer and place into their own Queue buffer.
