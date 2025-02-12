@@ -34,10 +34,14 @@ Don't forget to enable NVIC
 ### DMA buffer
 When we enable the DMA to start receiving data, we pass the address of the data buffer to store the data bytes to as well as the data buffer size. For demonstration purpose, we create a data buffer with the size of **16**. We only need to call `HAL_UARTEx_ReceiveToIdle_DMA` once when using `Circular Mode`. 
 ```
-#define DMA_BUFFER_SIZE 16
-uint8_t dma_data[DMA_BUFFER_SIZE] = {0};
+#define UART_DMA_BUFFER_SIZE 16 // the DMA buffer size.
+uint8_t dma_data[UART_DMA_BUFFER_SIZE]; // The DMA writes to this buffer. This buffer is inside the RxDataBuffer_t data structure.
 
-HAL_UARTEx_ReceiveToIdle_DMA(&huart2, dma_data, DMA_BUFFER_SIZE);
+// this is called before the main while loop. Once this is called, the DMA will continuously copy received data to the buffer without the need to enable the interrupt again.
+void UART_DMA_EnableRxInterruptIdle(UART_DMA_Struct_t *msg)
+{
+	msg->rx.hal_status = HAL_UARTEx_ReceiveToIdle_DMA(msg->huart, msg->rx.dma_data, UART_DMA_BUFFER_SIZE);
+}
 ```
 As the UART starts receiving data, the DMA peripheral will read the data bytes and start placing the bytes into a buffer in a circular sequence and will cause an interrupt. 
 <br><br> There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
