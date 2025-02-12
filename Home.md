@@ -37,7 +37,7 @@ When we enable the DMA to start receiving data, we pass the address of the data 
 #define UART_DMA_BUFFER_SIZE 16 // the DMA buffer size.
 uint8_t dma_data[UART_DMA_BUFFER_SIZE]; // The DMA writes to this buffer. This buffer is inside the RxDataBuffer_t data structure.
 
-// this is called before the main while loop. Once this is called, the DMA will continuously copy received data to the buffer without the need to enable the interrupt again.
+// this is called before the main while loop.
 void UART_DMA_EnableRxInterruptIdle(UART_DMA_Struct_t *msg)
 {
 	msg->rx.hal_status = HAL_UARTEx_ReceiveToIdle_DMA(msg->huart, msg->rx.dma_data, UART_DMA_BUFFER_SIZE);
