@@ -43,8 +43,10 @@ void UART_DMA_EnableRxInterruptIdle(UART_DMA_Struct_t *msg)
 	msg->rx.hal_status = HAL_UARTEx_ReceiveToIdle_DMA(msg->huart, msg->rx.dma_data, UART_DMA_BUFFER_SIZE);
 }
 ```
+### HAL_UARTEx_RxEventCallback interrupt types
 As the UART starts receiving data, the DMA peripheral will read the data bytes and start placing the bytes into a buffer in a circular sequence and will cause an interrupt. 
-<br><br> There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
+
+There are 3 types of interrupts that can occur which the HAL driver will call **HAL_UARTEx_RxEventCallback**.
 ```c
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
